@@ -1,0 +1,200 @@
+// Prisma schema for Detective Game
+// Uses PostgreSQL with JSON fields for flexible game state
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ============================================================
+// User & Authentication
+// ============================================================
+
+model User {
+  id           String    @id @default(uuid())
+  email        String    @unique
+  username     String    @unique
+  passwordHash String    @map("password_hash")
+  createdAt    DateTime  @default(now()) @map("created_at")
+  updatedAt    DateTime  @updatedAt @map("updated_at")
+  lastLoginAt  DateTime? @map("last_login_at")
+
+  // Relations
+  sessions GameSession[]
+  stats    UserStats?
+  settings UserSettings?
+
+  @@map("users")
+}
+
+model UserStats {
+  id                  String   @id @default(uuid())
+  userId              String   @unique @map("user_id")
+  casesCompleted      Int      @default(0) @map("cases_completed")
+  casesSolved         Int      @default(0) @map("cases_solved")
+  totalPlaytime       Int      @default(0) @map("total_playtime") // in seconds
+  averageAccuracy     Float    @default(0) @map("average_accuracy")
+  highestRank         String?  @map("highest_rank")
+  currentStreak       Int      @default(0) @map("current_streak")
+  longestStreak       Int      @default(0) @map("longest_streak")
+  evidenceCollected   Int      @default(0) @map("evidence_collected")
+  interrogations      Int      @default(0)
+  perfectDeductions   Int      @default(0) @map("perfect_deductions")
+  wrongAccusations    Int      @default(0) @map("wrong_accusations")
+
+  // Relations
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("user_stats")
+}
+
+model UserSettings {
+  id                  String  @id @default(uuid())
+  userId              String  @unique @map("user_id")
+  preferredDifficulty String  @default("medium") @map("preferred_difficulty")
+  preferredEra        String  @default("modern") @map("preferred_era")
+  guidanceLevel       String  @default("adaptive") @map("guidance_level")
+  soundEnabled        Boolean @default(true) @map("sound_enabled")
+  musicEnabled        Boolean @default(true) @map("music_enabled")
+  notificationsOn     Boolean @default(true) @map("notifications_on")
+  darkMode            Boolean @default(false) @map("dark_mode")
+  textSize            String  @default("medium") @map("text_size")
+
+  // Relations
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("user_settings")
+}
+
+// ============================================================
+// Cases & Sessions
+// ============================================================
+
+model Case {
+  id          String   @id @default(uuid())
+  title       String
+  description String?
+  difficulty  String
+  crimeType   String   @map("crime_type")
+  era         String
+  duration    String
+  caseData    Json     @map("case_data") // Full case structure from AI generation
+  isGenerated Boolean  @default(true) @map("is_generated")
+  createdAt   DateTime @default(now()) @map("created_at")
+
+  // Caching for generated cases
+  generationHash String?  @map("generation_hash") // Hash of generation params
+
+  // Relations
+  sessions GameSession[]
+
+  @@index([difficulty, crimeType, era])
+  @@map("cases")
+}
+
+model GameSession {
+  id          String    @id @default(uuid())
+  userId      String    @map("user_id")
+  caseId      String    @map("case_id")
+  status      String    @default("active") // active, paused, completed, abandoned
+  startedAt   DateTime  @default(now()) @map("started_at")
+  lastPlayedAt DateTime @default(now()) @map("last_played_at")
+  completedAt DateTime? @map("completed_at")
+
+  // Game state stored as JSON for flexibility
+  gameState   Json      @map("game_state")
+
+  // Completion data
+  verdict       String?  // conviction, acquittal, mistrial
+  ratingPercent Int?     @map("rating_percent")
+  ratingRank    String?  @map("rating_rank")
+
+  // Relations
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  case Case @relation(fields: [caseId], references: [id])
+
+  // Analytics events
+  events GameEvent[]
+
+  @@index([userId, status])
+  @@index([caseId])
+  @@map("game_sessions")
+}
+
+// ============================================================
+// Analytics & Events
+// ============================================================
+
+model GameEvent {
+  id        String   @id @default(uuid())
+  sessionId String   @map("session_id")
+  eventType String   @map("event_type")
+  eventData Json     @map("event_data")
+  timestamp DateTime @default(now())
+
+  // Relations
+  session GameSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+
+  @@index([sessionId, eventType])
+  @@index([timestamp])
+  @@map("game_events")
+}
+
+// ============================================================
+// Campaign Mode (Future)
+// ============================================================
+
+model Campaign {
+  id           String   @id @default(uuid())
+  name         String
+  description  String?
+  era          String
+  totalCases   Int      @map("total_cases")
+  campaignData Json     @map("campaign_data") // Overarching mystery data
+  createdAt    DateTime @default(now()) @map("created_at")
+
+  // Relations
+  progress CampaignProgress[]
+
+  @@map("campaigns")
+}
+
+model CampaignProgress {
+  id            String    @id @default(uuid())
+  campaignId    String    @map("campaign_id")
+  userId        String    @map("user_id")
+  currentCase   Int       @default(1) @map("current_case")
+  completedCases Int      @default(0) @map("completed_cases")
+  progressData  Json      @map("progress_data") // Clues collected across cases
+  startedAt     DateTime  @default(now()) @map("started_at")
+  completedAt   DateTime? @map("completed_at")
+
+  // Relations
+  campaign Campaign @relation(fields: [campaignId], references: [id])
+
+  @@unique([campaignId, userId])
+  @@map("campaign_progress")
+}
+
+// ============================================================
+// Leaderboards (Future)
+// ============================================================
+
+model LeaderboardEntry {
+  id         String   @id @default(uuid())
+  userId     String   @map("user_id")
+  caseId     String?  @map("case_id")
+  score      Int
+  rank       String
+  playtime   Int      // in seconds
+  difficulty String
+  achievedAt DateTime @default(now()) @map("achieved_at")
+
+  @@index([difficulty, score(sort: Desc)])
+  @@index([caseId, score(sort: Desc)])
+  @@map("leaderboard_entries")
+}

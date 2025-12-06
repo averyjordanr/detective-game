@@ -1,0 +1,267 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    @apply scroll-smooth;
+  }
+
+  body {
+    @apply antialiased;
+    font-feature-settings: 'liga' 1, 'calt' 1;
+  }
+
+  ::selection {
+    @apply bg-gold-500/30 text-gold-100;
+  }
+}
+
+@layer components {
+  /* Noir-style panels */
+  .panel {
+    @apply bg-noir-900/90 border border-noir-700/50 rounded-lg shadow-xl backdrop-blur-sm;
+  }
+
+  .panel-header {
+    @apply px-4 py-3 border-b border-noir-700/50 font-serif text-lg text-gold-400;
+  }
+
+  .panel-content {
+    @apply p-4;
+  }
+
+  /* Evidence cards */
+  .evidence-card {
+    @apply panel p-4 cursor-pointer transition-all duration-300;
+    @apply hover:border-gold-500/50 hover:shadow-gold-500/10;
+  }
+
+  .evidence-card.critical {
+    @apply border-blood-500/50 shadow-blood-500/20;
+  }
+
+  /* Character portraits */
+  .character-portrait {
+    @apply w-16 h-16 rounded-full border-2 border-noir-600 overflow-hidden;
+    @apply transition-all duration-300;
+  }
+
+  .character-portrait.suspect {
+    @apply border-gold-500;
+  }
+
+  .character-portrait.culprit {
+    @apply border-blood-500;
+  }
+
+  /* Buttons */
+  .btn {
+    @apply px-4 py-2 rounded font-medium transition-all duration-200;
+    @apply focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-offset-noir-900;
+  }
+
+  .btn-primary {
+    @apply btn bg-gold-600 text-noir-950 hover:bg-gold-500;
+    @apply focus:ring-gold-500;
+  }
+
+  .btn-secondary {
+    @apply btn bg-noir-700 text-noir-100 hover:bg-noir-600;
+    @apply focus:ring-noir-500;
+  }
+
+  .btn-danger {
+    @apply btn bg-blood-600 text-white hover:bg-blood-500;
+    @apply focus:ring-blood-500;
+  }
+
+  .btn-ghost {
+    @apply btn bg-transparent text-noir-300 hover:bg-noir-800 hover:text-noir-100;
+  }
+
+  /* Input fields */
+  .input {
+    @apply w-full px-4 py-2 bg-noir-800 border border-noir-600 rounded;
+    @apply text-noir-100 placeholder-noir-500;
+    @apply focus:outline-none focus:border-gold-500 focus:ring-1 focus:ring-gold-500;
+    @apply transition-colors duration-200;
+  }
+
+  .input-label {
+    @apply block text-sm font-medium text-noir-400 mb-1;
+  }
+
+  /* Location map styles */
+  .location-node {
+    @apply relative p-4 rounded-lg cursor-pointer transition-all duration-300;
+    @apply border-2 border-transparent;
+  }
+
+  .location-node.discovered {
+    @apply bg-noir-800/80 border-noir-600 hover:border-gold-500;
+  }
+
+  .location-node.visited {
+    @apply bg-noir-700/80 border-gold-600/50;
+  }
+
+  .location-node.current {
+    @apply bg-gold-900/30 border-gold-500 shadow-lg shadow-gold-500/20;
+  }
+
+  .location-node.locked {
+    @apply bg-noir-900/50 border-noir-700 opacity-50 cursor-not-allowed;
+  }
+
+  /* Deduction board */
+  .deduction-node {
+    @apply absolute p-3 rounded-lg bg-noir-800 border border-noir-600;
+    @apply cursor-move select-none shadow-lg;
+    @apply transition-shadow duration-200 hover:shadow-xl;
+  }
+
+  .deduction-node.evidence {
+    @apply border-l-4 border-l-gold-500;
+  }
+
+  .deduction-node.statement {
+    @apply border-l-4 border-l-blue-500;
+  }
+
+  .deduction-node.character {
+    @apply border-l-4 border-l-purple-500;
+  }
+
+  .deduction-node.deduction {
+    @apply border-l-4 border-l-green-500;
+  }
+
+  /* Connection lines */
+  .connection-line {
+    @apply stroke-2;
+  }
+
+  .connection-line.proves {
+    @apply stroke-green-500;
+  }
+
+  .connection-line.contradicts {
+    @apply stroke-blood-500;
+  }
+
+  .connection-line.supports {
+    @apply stroke-gold-500;
+  }
+
+  .connection-line.implies {
+    @apply stroke-blue-500;
+  }
+
+  /* Interrogation chat */
+  .chat-message {
+    @apply p-4 rounded-lg max-w-[80%] animate-slide-up;
+  }
+
+  .chat-message.player {
+    @apply bg-gold-900/30 ml-auto border border-gold-700/30;
+  }
+
+  .chat-message.character {
+    @apply bg-noir-800 mr-auto border border-noir-700;
+  }
+
+  /* Notebook styles */
+  .notebook-page {
+    @apply bg-noir-100 text-noir-900 p-6 rounded shadow-inner;
+    @apply font-serif leading-relaxed;
+    background-image: linear-gradient(transparent 31px, #e5e5e5 31px);
+    background-size: 100% 32px;
+  }
+
+  /* Status badges */
+  .badge {
+    @apply inline-flex items-center px-2 py-0.5 rounded text-xs font-medium;
+  }
+
+  .badge-success {
+    @apply badge bg-green-900/50 text-green-400 border border-green-700/50;
+  }
+
+  .badge-warning {
+    @apply badge bg-gold-900/50 text-gold-400 border border-gold-700/50;
+  }
+
+  .badge-danger {
+    @apply badge bg-blood-900/50 text-blood-400 border border-blood-700/50;
+  }
+
+  .badge-info {
+    @apply badge bg-blue-900/50 text-blue-400 border border-blue-700/50;
+  }
+
+  /* Progress bars */
+  .progress-bar {
+    @apply h-2 bg-noir-700 rounded-full overflow-hidden;
+  }
+
+  .progress-fill {
+    @apply h-full transition-all duration-500 ease-out;
+  }
+
+  /* Typewriter effect */
+  .typewriter {
+    overflow: hidden;
+    white-space: nowrap;
+    animation: typewriter 2s steps(40) forwards;
+  }
+
+  /* Loading states */
+  .skeleton {
+    @apply bg-noir-700 rounded animate-pulse;
+  }
+
+  /* Scrollbar styling */
+  .custom-scrollbar::-webkit-scrollbar {
+    @apply w-2;
+  }
+
+  .custom-scrollbar::-webkit-scrollbar-track {
+    @apply bg-noir-800 rounded;
+  }
+
+  .custom-scrollbar::-webkit-scrollbar-thumb {
+    @apply bg-noir-600 rounded hover:bg-noir-500;
+  }
+}
+
+@layer utilities {
+  /* Text shadows for noir effect */
+  .text-shadow {
+    text-shadow: 0 2px 4px rgba(0, 0, 0, 0.5);
+  }
+
+  .text-shadow-lg {
+    text-shadow: 0 4px 8px rgba(0, 0, 0, 0.7);
+  }
+
+  /* Noir vignette effect */
+  .vignette {
+    box-shadow: inset 0 0 150px rgba(0, 0, 0, 0.8);
+  }
+
+  /* Glass effect */
+  .glass {
+    @apply bg-noir-900/70 backdrop-blur-md;
+  }
+
+  /* Hide scrollbar but keep functionality */
+  .scrollbar-hide {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+
+  .scrollbar-hide::-webkit-scrollbar {
+    display: none;
+  }
+}
